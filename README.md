@@ -853,7 +853,13 @@ The repository contains the following project screenshots under `doc/screenshot/
   <p><em>Administrator application filtering and review interface.</em></p>
 </div>
 
-No live demo URL is documented because one has not been provided or verified.
+### Demo Video
+
+Watch the CareerTrack application demonstration:
+
+[**▶ Watch CareerTrack – Student Career & Placement Hub Demo**](https://youtu.be/pgHEF3OAQzc)
+
+The video demonstrates the student and admin workflows, application features, and overall functionality of CareerTrack.
 
 ---
 
