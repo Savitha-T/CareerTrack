@@ -1,0 +1,15 @@
+module.exports = {
+  User: require('./user.model'),
+  StudentProfile: require('./student-profile.model'),
+  Skill: require('./skill.model'),
+  Certification: require('./certification.model'),
+  Resume: require('./resume.model'),
+  Job: require('./job.model'),
+  Internship: require('./internship.model'),
+  Application: require('./application.model'),
+  Interview: require('./interview.model'),
+  Announcement: require('./announcement.model'),
+  ApplicationReviewNote: require('./application-review-note.model'),
+  Notification: require('./notification.model'),
+  NotificationOutbox: require('./notification-outbox.model'),
+};
