@@ -238,6 +238,8 @@ test(
     let protectedInternshipId;
     let deletableJobId;
     let draftPublishedAt;
+    let minimumDraftJobId;
+    let minimumDraftInternshipId;
 
     async function createAdminOpportunity(route, payload, idCollection) {
       const result = await request(baseUrl, route, {
@@ -319,6 +321,101 @@ test(
         createdInternshipIds,
       );
       assert.equal(invalidInternship.response.status, 400);
+    });
+
+    await t.test('admins can persist and reopen minimal drafts without publication details', async () => {
+      const minimalJob = await createAdminOpportunity(
+        '/api/admin/jobs',
+        {
+          title: 'Minimum saved job draft',
+          company: uniqueCompany,
+          description: '',
+          applicationDeadline: '',
+          status: 'draft',
+        },
+        createdJobIds,
+      );
+      assert.equal(minimalJob.response.status, 201);
+      assert.equal(minimalJob.body.data.opportunity.status, 'draft');
+      minimumDraftJobId = minimalJob.body.data.opportunity._id;
+
+      const minimalInternship = await createAdminOpportunity(
+        '/api/admin/internships',
+        {
+          title: 'Minimum saved internship draft',
+          company: uniqueCompany,
+          status: 'draft',
+        },
+        createdInternshipIds,
+      );
+      assert.equal(minimalInternship.response.status, 201);
+      assert.equal(minimalInternship.body.data.opportunity.status, 'draft');
+      minimumDraftInternshipId = minimalInternship.body.data.opportunity._id;
+
+      const persistedJob = await Job.findById(minimumDraftJobId);
+      const persistedInternship = await Internship.findById(minimumDraftInternshipId);
+      assert.ok(persistedJob);
+      assert.ok(persistedInternship);
+      assert.equal(persistedJob.applicationDeadline, undefined);
+      assert.equal(persistedInternship.applicationDeadline, undefined);
+
+      const reopenedJob = await request(
+        baseUrl,
+        `/api/admin/jobs/${minimumDraftJobId}`,
+        { token: managingToken },
+      );
+      const reopenedInternship = await request(
+        baseUrl,
+        `/api/admin/internships/${minimumDraftInternshipId}`,
+        { token: managingToken },
+      );
+      assert.equal(reopenedJob.response.status, 200);
+      assert.equal(reopenedJob.body.data.opportunity.status, 'draft');
+      assert.equal(reopenedInternship.response.status, 200);
+      assert.equal(reopenedInternship.body.data.opportunity.status, 'draft');
+
+      const draftJobs = await request(
+        baseUrl,
+        '/api/admin/jobs?status=draft&limit=50',
+        { token: managingToken },
+      );
+      const draftInternships = await request(
+        baseUrl,
+        '/api/admin/internships?status=draft&limit=50',
+        { token: managingToken },
+      );
+      assert.ok(draftJobs.body.data.opportunities.some(
+        (opportunity) => opportunity._id === minimumDraftJobId,
+      ));
+      assert.ok(draftInternships.body.data.opportunities.some(
+        (opportunity) => opportunity._id === minimumDraftInternshipId,
+      ));
+
+      const studentJob = await request(
+        baseUrl,
+        `/api/student/jobs/${minimumDraftJobId}`,
+        { token: studentToken },
+      );
+      const studentInternship = await request(
+        baseUrl,
+        `/api/student/internships/${minimumDraftInternshipId}`,
+        { token: studentToken },
+      );
+      assert.equal(studentJob.response.status, 404);
+      assert.equal(studentInternship.response.status, 404);
+
+      const incompletePublish = await request(
+        baseUrl,
+        `/api/admin/jobs/${minimumDraftJobId}/publish`,
+        { method: 'POST', token: managingToken },
+      );
+      assert.equal(incompletePublish.response.status, 400);
+      assert.ok(incompletePublish.body.errors.some(
+        (error) => error.field === 'applicationDeadline',
+      ));
+      assert.ok(incompletePublish.body.errors.some(
+        (error) => error.field === 'description',
+      ));
     });
 
     await t.test('any admin may edit, while creator and lifecycle fields remain protected', async () => {

@@ -127,6 +127,14 @@ function optionalUrl(field) {
 
 function commonBodyValidators({ creating }) {
   return [
+    ...(creating
+      ? [
+          body('status')
+            .optional()
+            .equals('draft')
+            .withMessage('New opportunities must be saved as drafts.'),
+        ]
+      : []),
     creating
       ? body('title')
           .isString()
@@ -153,6 +161,7 @@ function commonBodyValidators({ creating }) {
       .withMessage('workMode must be onsite, hybrid, or remote.'),
     creating
       ? body('description')
+          .optional({ checkFalsy: true })
           .isString()
           .withMessage('description must be a string.')
           .bail()
@@ -160,7 +169,7 @@ function commonBodyValidators({ creating }) {
           .isLength({ min: 1, max: 10000 })
           .withMessage('description must be between 1 and 10000 characters.')
       : body('description')
-          .optional()
+          .optional({ checkFalsy: true })
           .isString()
           .withMessage('description must be a string.')
           .bail()
@@ -208,12 +217,13 @@ function commonBodyValidators({ creating }) {
       .toInt(),
     creating
       ? body('applicationDeadline')
+          .optional({ checkFalsy: true })
           .isISO8601({ strict: true })
           .withMessage('applicationDeadline must be a valid ISO 8601 date.')
           .bail()
           .toDate()
       : body('applicationDeadline')
-          .optional()
+          .optional({ checkFalsy: true })
           .isISO8601({ strict: true })
           .withMessage('applicationDeadline must be a valid ISO 8601 date.')
           .bail()
@@ -255,7 +265,7 @@ function opportunityBodyValidators(kind, { creating }) {
   const typeValidators = kind === 'job'
     ? [
         body('employmentType')
-          .if((_, { req }) => creating || req.body.employmentType !== undefined)
+          .optional()
           .isIn(['full-time', 'part-time', 'contract', 'temporary'])
           .withMessage('employmentType must be a supported employment type.'),
         body('experienceLevel')
@@ -264,18 +274,12 @@ function opportunityBodyValidators(kind, { creating }) {
           .withMessage('experienceLevel must be a supported experience level.'),
       ]
     : [
-        creating
-          ? body('durationWeeks')
-              .isInt({ min: 1, max: 104 })
-              .withMessage('durationWeeks must be an integer between 1 and 104.')
-              .bail()
-              .toInt()
-          : body('durationWeeks')
-              .optional()
-              .isInt({ min: 1, max: 104 })
-              .withMessage('durationWeeks must be an integer between 1 and 104.')
-              .bail()
-              .toInt(),
+        body('durationWeeks')
+          .optional()
+          .isInt({ min: 1, max: 104 })
+          .withMessage('durationWeeks must be an integer between 1 and 104.')
+          .bail()
+          .toInt(),
         body('internshipType')
           .optional()
           .isIn(['full-time', 'part-time'])
@@ -283,7 +287,10 @@ function opportunityBodyValidators(kind, { creating }) {
       ];
 
   return [
-    rejectUnknownFields(fields, 'body'),
+    rejectUnknownFields(
+      creating ? [...fields, 'status'] : fields,
+      'body',
+    ),
     ...(creating ? [] : [validateAtLeastOneBodyField]),
     validateCompensationShape,
     ...shapeValidators,

@@ -9,9 +9,11 @@ function getAdminPageTitle(pathname) {
     '/admin/jobs': 'Manage jobs',
     '/admin/internships': 'Manage internships',
     '/admin/applications': 'Applications',
+    '/admin/students': 'Students',
     '/admin/announcements': 'Announcements',
   };
   if (pathname.includes('/applications/')) return 'Application review';
+  if (pathname.includes('/students/')) return 'Student profile';
   if (pathname.includes('/jobs/')) return 'Job management';
   if (pathname.includes('/internships/')) return 'Internship management';
   if (pathname.includes('/announcements/')) return 'Announcement editor';

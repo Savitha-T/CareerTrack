@@ -6,6 +6,7 @@ const {
   Internship,
   Job,
   NotificationOutbox,
+  Resume,
   Skill,
   StudentProfile,
   User,
@@ -354,15 +355,39 @@ async function getStudentProfileSummary(studentId) {
       completion: calculateProfileCompletion(null),
       skills: { total: 0, technical: 0, soft: 0 },
       certifications: { total: 0 },
+      resumes: { total: 0, hasPrimary: false },
     };
   }
 
-  const [skillCounts, certificationCount] = await Promise.all([
+  const [skillCounts, certificationCount, resumeCounts] = await Promise.all([
     Skill.aggregate([
       { $match: { studentProfile: profile._id } },
       { $group: { _id: '$category', count: { $sum: 1 } } },
     ]),
     Certification.countDocuments({ studentProfile: profile._id }),
+    Resume.aggregate([
+      { $match: { studentProfile: profile._id, isDeleted: { $ne: true } } },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: 1 },
+          primary: {
+            $sum: {
+              $cond: [
+                {
+                  $and: [
+                    { $eq: ['$isPrimary', true] },
+                    { $ne: [{ $ifNull: ['$storageKey', null] }, null] },
+                  ],
+                },
+                1,
+                0,
+              ],
+            },
+          },
+        },
+      },
+    ]),
   ]);
   const skillCountMap = new Map(skillCounts.map((row) => [row._id, row.count]));
   const technical = skillCountMap.get('technical') || 0;
@@ -384,6 +409,10 @@ async function getStudentProfileSummary(studentId) {
       soft,
     },
     certifications: { total: certificationCount },
+    resumes: {
+      total: resumeCounts[0]?.total || 0,
+      hasPrimary: (resumeCounts[0]?.primary || 0) > 0,
+    },
   };
 }
 
@@ -426,6 +455,7 @@ async function getStudentDashboard(studentId, query = {}, now = new Date()) {
     },
     skills: profile.skills,
     certifications: profile.certifications,
+    resumes: profile.resumes,
     placementProgress: {
       applicationsSubmitted: applications.total,
       activeApplications,
@@ -436,6 +466,7 @@ async function getStudentDashboard(studentId, query = {}, now = new Date()) {
       upcomingInterviews: interviews.upcomingCount,
       completedInterviews:
         interviews.byStatus.find((row) => row.status === 'completed')?.count || 0,
+      hasPrimaryResume: profile.resumes.hasPrimary,
     },
     recentActivity: {
       items: activity.notifications,

@@ -11,10 +11,21 @@ const resumeSchema = new mongoose.Schema(
     fileName: { type: String, required: true, trim: true, maxlength: 255 },
     fileUrl: {
       type: String,
-      required: true,
+      select: false,
       trim: true,
       match: [/^https?:\/\/\S+$/i, 'Resume URL must be a valid HTTP(S) URL.'],
     },
+    storageKey: {
+      type: String,
+      select: false,
+      match: /^[0-9a-f-]{36}\.pdf$/i,
+    },
+    pendingCleanupKeys: {
+      type: [String],
+      default: [],
+      select: false,
+    },
+    isDeleted: { type: Boolean, default: false },
     contentType: {
       type: String,
       enum: [
@@ -28,6 +39,16 @@ const resumeSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+resumeSchema.set('toJSON', {
+  transform(_document, result) {
+    delete result.fileUrl;
+    delete result.storageKey;
+    delete result.pendingCleanupKeys;
+    delete result.studentProfile;
+    return result;
+  },
+});
 
 resumeSchema.index(
   { studentProfile: 1, isPrimary: 1 },

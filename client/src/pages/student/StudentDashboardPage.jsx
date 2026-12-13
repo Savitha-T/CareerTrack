@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock3,
   FileCheck2,
+  FileText,
   GraduationCap,
   TrendingUp,
 } from 'lucide-react';
@@ -64,7 +65,12 @@ export default function StudentDashboardPage() {
         eyebrow="STUDENT OVERVIEW"
         title={`Welcome back${user?.name ? `, ${user.name.split(' ')[0]}` : ''}`}
         description="A clear view of your profile readiness, applications, and upcoming conversations."
-        actions={<Link className="ui-button ui-button-secondary ui-button-medium" to="/student/profile">Complete profile</Link>}
+        actions={(
+          <>
+            <Link className="ui-button ui-button-secondary ui-button-medium" to="/student/profile">Complete profile</Link>
+            <Link className="ui-button ui-button-outline ui-button-medium" to="/student/resumes">Manage resumes</Link>
+          </>
+        )}
       />
 
       <div className="dashboard-metrics">
@@ -179,6 +185,7 @@ export default function StudentDashboardPage() {
             <div><FileCheck2 size={16} /><span>Shortlisted applications</span><strong>{data?.placementProgress?.shortlistedApplications ?? 0}</strong></div>
             <div><CalendarDays size={16} /><span>Interviews scheduled</span><strong>{data?.placementProgress?.upcomingInterviews ?? 0}</strong></div>
             <div><CheckCircle2 size={16} /><span>Selected applications</span><strong>{data?.placementProgress?.selectedApplications ?? 0}</strong></div>
+            <div><FileText size={16} /><span>Primary resume</span><strong>{data?.resumes?.hasPrimary ? 'Ready' : 'Missing'}</strong></div>
           </div>
           <p className="metric-disclaimer">
             Progress reflects recorded activity and does not predict employment outcomes.

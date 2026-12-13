@@ -20,7 +20,7 @@ import {
   unpublishAnnouncement,
   updateAnnouncement,
 } from '../../services/admin.service.js';
-import { formatDate, titleCase } from '../../utils/display.js';
+import { formatDate, futureDateTimeLocal, titleCase } from '../../utils/display.js';
 
 function blankAnnouncement() {
   return { title: '', content: '', category: 'general', targetAudience: 'students', expiresAt: '' };

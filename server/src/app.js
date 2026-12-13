@@ -6,14 +6,30 @@ const authRoutes = require('./routes/auth.routes');
 const studentRoutes = require('./routes/student.routes');
 
 const app = express();
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+const configuredOrigins = process.env.CLIENT_URL;
+const allowedOrigins = (configuredOrigins || (process.env.NODE_ENV === 'production' ? '' : 'http://localhost:5173'))
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
 
+// JSON body ceiling. Must stay >= the largest payload the validators accept
+// (opportunity description 10k + requirements/responsibilities 50x500 each +
+// skills 50x80, plus JSON overhead ~ 70KB); 128kb leaves headroom while still
+// bounding abuse. See server/test/body-limit.test.js (regression) and
+// server/scripts/check-body-limit.js (budget audit).
+const JSON_BODY_LIMIT = '128kb';
+
 app.disable('x-powered-by');
-app.use(cors({ origin: allowedOrigins }));
-app.use(express.json({ limit: '20kb' }));
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+    callback(null, false);
+  },
+}));
+app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
 app.get('/api/health', (req, res) => {
   res.status(200).json({
@@ -75,3 +91,4 @@ app.use((error, req, res, next) => {
 });
 
 module.exports = app;
+module.exports.JSON_BODY_LIMIT = JSON_BODY_LIMIT;

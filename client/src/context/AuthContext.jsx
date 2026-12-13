@@ -68,7 +68,10 @@ export function AuthProvider({ children }) {
 
     getCurrentUser()
       .then(({ user: currentUser }) => {
-        if (!active) {
+        if (
+          !active ||
+          window.sessionStorage.getItem(AUTH_TOKEN_KEY) !== token
+        ) {
           return;
         }
         if (!isPublicUser(currentUser)) {
@@ -80,7 +83,10 @@ export function AuthProvider({ children }) {
         setUser(currentUser);
       })
       .catch((error) => {
-        if (!active) {
+        if (
+          !active ||
+          window.sessionStorage.getItem(AUTH_TOKEN_KEY) !== token
+        ) {
           return;
         }
         if (error.status === 401) {

@@ -1,10 +1,18 @@
 const mongoose = require('mongoose');
-const { createOpportunityFields } = require('./opportunity-fields');
+const {
+  createOpportunityFields,
+  requiresPublicationDetails,
+} = require('./opportunity-fields');
 
 const internshipSchema = new mongoose.Schema(
   {
     ...createOpportunityFields(),
-    durationWeeks: { type: Number, required: true, min: 1, max: 104 },
+    durationWeeks: {
+      type: Number,
+      required: requiresPublicationDetails,
+      min: 1,
+      max: 104,
+    },
     internshipType: {
       type: String,
       enum: ['full-time', 'part-time'],

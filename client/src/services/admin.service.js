@@ -17,7 +17,7 @@ export async function getAdminOpportunity(kind, id) {
 }
 
 export async function createOpportunity(kind, values) {
-  return dataOf(await api.post(`/admin/${kind}`, values));
+  return dataOf(await api.post(`/admin/${kind}`, { ...values, status: 'draft' }));
 }
 
 export async function updateOpportunity(kind, id, values) {
@@ -106,4 +106,24 @@ export async function unpublishAnnouncement(id) {
 
 export async function deleteAnnouncement(id) {
   return dataOf(await api.delete(`/admin/announcements/${id}`));
+}
+
+export async function listAdminStudents(params = {}) {
+  return dataOf(await api.get('/admin/students', { params }));
+}
+
+export async function getAdminStudent(id, params = {}) {
+  return dataOf(await api.get(`/admin/students/${id}`, { params }));
+}
+
+export async function updateAdminStudentStatus(id, isActive) {
+  return dataOf(await api.patch(`/admin/students/${id}/status`, { isActive }));
+}
+
+export async function downloadAdminStudentResume(studentId, resumeId) {
+  const response = await api.get(
+    `/admin/students/${studentId}/resumes/${resumeId}/file`,
+    { responseType: 'blob' },
+  );
+  return response.data;
 }

@@ -13,6 +13,12 @@ const {
   getAdminDashboardHandler,
 } = require('../controllers/dashboard.controller');
 const {
+  getAdminStudent,
+  listAdminStudents,
+  updateAdminStudentStatus,
+} = require('../controllers/admin-student.controller');
+const { downloadStudentResume } = require('../controllers/resume.controller');
+const {
   bulkUpdateAdminApplicationStatuses,
   createAdminApplicationReviewNote,
   getAdminApplication,
@@ -65,6 +71,13 @@ const {
 const {
   adminDashboardValidators,
 } = require('../validators/dashboard.validators');
+const {
+  adminStudentDetailValidators,
+  adminStudentListValidators,
+  adminStudentStatusValidators,
+  studentIdParamValidators,
+} = require('../validators/admin-student.validators');
+const { resumeIdParamValidators } = require('../validators/resume.validators');
 
 const router = express.Router();
 const requireAdmin = [requireAuth, authorizeRoles('admin')];
@@ -85,6 +98,28 @@ router.get(
   requireAdmin,
   adminDashboardValidators,
   getAdminDashboardHandler,
+);
+router.get('/students', requireAdmin, adminStudentListValidators, listAdminStudents);
+router.get(
+  '/students/:studentId',
+  requireAdmin,
+  studentIdParamValidators,
+  adminStudentDetailValidators,
+  getAdminStudent,
+);
+router.patch(
+  '/students/:studentId/status',
+  requireAdmin,
+  studentIdParamValidators,
+  adminStudentStatusValidators,
+  updateAdminStudentStatus,
+);
+router.get(
+  '/students/:studentId/resumes/:resumeId/file',
+  requireAdmin,
+  studentIdParamValidators,
+  resumeIdParamValidators,
+  downloadStudentResume,
 );
 
 router.get(

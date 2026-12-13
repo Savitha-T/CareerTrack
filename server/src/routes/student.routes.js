@@ -36,6 +36,17 @@ const {
 } = require('../controllers/student-profile.controller');
 const { requireAuth } = require('../middleware/auth.middleware');
 const { authorizeRoles } = require('../middleware/authorize.middleware');
+const parseResumeUpload = require('../middleware/resume-upload.middleware');
+const {
+  deleteMyResume,
+  downloadMyResume,
+  listMyResumes,
+  replaceMyResumeFile,
+  retryMyResumeCleanup,
+  setMyPrimaryResume,
+  updateMyResumeDetails,
+  uploadMyResume,
+} = require('../controllers/resume.controller');
 const {
   getStudentInterviewById,
   listStudentInterviews,
@@ -77,6 +88,12 @@ const {
 const {
   studentDashboardValidators,
 } = require('../validators/dashboard.validators');
+const {
+  createResumeValidators,
+  resumeIdParamValidators,
+  updateResumeDetailsValidators,
+  updateResumeValidators,
+} = require('../validators/resume.validators');
 
 const router = express.Router();
 const requireStudent = [requireAuth, authorizeRoles('student')];
@@ -130,6 +147,44 @@ router.get('/profile/completion', requireStudent, getProfileCompletion);
 router.get('/profile', requireStudent, getStudentProfile);
 router.post('/profile', requireStudent, createProfileValidators, createStudentProfile);
 router.patch('/profile', requireStudent, updateProfileValidators, updateStudentProfile);
+
+router.get('/resumes', requireStudent, listMyResumes);
+router.post(
+  '/resumes',
+  requireStudent,
+  parseResumeUpload,
+  createResumeValidators,
+  uploadMyResume,
+);
+router.patch(
+  '/resumes/:resumeId/file',
+  requireStudent,
+  resumeIdParamValidators,
+  parseResumeUpload,
+  updateResumeValidators,
+  replaceMyResumeFile,
+);
+router.post(
+  '/resumes/:resumeId/primary',
+  requireStudent,
+  resumeIdParamValidators,
+  setMyPrimaryResume,
+);
+router.patch(
+  '/resumes/:resumeId',
+  requireStudent,
+  resumeIdParamValidators,
+  updateResumeDetailsValidators,
+  updateMyResumeDetails,
+);
+router.post(
+  '/resumes/:resumeId/cleanup',
+  requireStudent,
+  resumeIdParamValidators,
+  retryMyResumeCleanup,
+);
+router.get('/resumes/:resumeId/file', requireStudent, resumeIdParamValidators, downloadMyResume);
+router.delete('/resumes/:resumeId', requireStudent, resumeIdParamValidators, deleteMyResume);
 
 router.post(
   '/profile/education',

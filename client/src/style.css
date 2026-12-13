@@ -3701,3 +3701,321 @@ main {
     max-width: none;
   }
 }
+
+.resume-upload-form {
+  margin-bottom: 18px;
+}
+
+.form-success {
+  margin: 0 0 14px;
+  padding: 11px 13px;
+  color: #427760;
+  border: 1px solid #d9ede3;
+  border-radius: 9px;
+  background: #edf8f2;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.resume-upload-form .panel-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.resume-upload-fields {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.3fr) auto auto;
+  align-items: end;
+  gap: 14px;
+}
+
+.resume-file-input {
+  min-height: 42px;
+  padding: 8px;
+  font-size: 10px;
+}
+
+.resume-primary-option {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  color: #53617a;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.resume-library-list {
+  display: grid;
+  gap: 12px;
+}
+
+.resume-library-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+}
+
+.resume-library-card.is-removing {
+  border-color: #f0dfc9;
+  background: #fffdfa;
+}
+
+.resume-card-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  color: #7259a9;
+  border-radius: 12px;
+  background: #f0eaff;
+}
+
+.resume-card-main {
+  min-width: 0;
+}
+
+.resume-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.resume-title-row h2 {
+  margin: 0;
+  color: var(--navy-900);
+  font-size: 13px;
+  font-weight: 720;
+}
+
+.resume-card-main > p {
+  margin: 5px 0 0;
+  color: #8a94a8;
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+
+.resume-cleanup-note {
+  color: #98672e !important;
+}
+
+.resume-primary-badge,
+.resume-pending-badge,
+.account-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid #e5dcf8;
+  border-radius: 999px;
+  color: #6b539f;
+  background: #f4efff;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.resume-pending-badge,
+.account-status.is-inactive {
+  color: #8d5d31;
+  border-color: #f0e1cd;
+  background: #fff7ec;
+}
+
+.account-status.is-active {
+  color: #427760;
+  border-color: #d9ede3;
+  background: #edf8f2;
+}
+
+.resume-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.resume-replace-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.resume-replace-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.resume-title-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.resume-title-edit .ui-input {
+  max-width: 300px;
+}
+
+.student-filter-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 13px;
+  margin-bottom: 15px;
+}
+
+.student-filter-form .ui-button {
+  justify-self: start;
+}
+
+.student-admin-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 18px;
+}
+
+.student-admin-summary {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 124px;
+}
+
+.student-summary-value {
+  color: var(--navy-900);
+  font-size: 18px;
+  letter-spacing: -0.5px;
+}
+
+.student-admin-summary p {
+  margin: 0;
+  color: #8a94a8;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.student-admin-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: start;
+  gap: 17px;
+}
+
+.student-admin-profile-card h3,
+.student-admin-history-card h3 {
+  margin: 20px 0 9px;
+  color: #34425d;
+  font-size: 12px;
+  font-weight: 720;
+}
+
+.student-admin-profile-card .student-contact-facts {
+  margin-top: 12px;
+}
+
+.student-admin-history-card {
+  min-width: 0;
+}
+
+.student-history-subheading {
+  margin-top: 26px;
+  padding-top: 19px;
+  border-top: 1px solid #eef0f5;
+}
+
+.student-interview-history {
+  display: grid;
+  gap: 10px;
+}
+
+.student-interview-history-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 7px 12px;
+  padding: 12px;
+  border: 1px solid #edf0f5;
+  border-radius: 10px;
+  background: #fcfcfe;
+}
+
+.student-interview-history-item > div {
+  display: grid;
+  gap: 5px;
+}
+
+.student-interview-history-item strong {
+  color: #34425d;
+  font-size: 10px;
+}
+
+.student-interview-history-item span,
+.student-interview-history-item small,
+.student-interview-history-item p {
+  margin: 0;
+  color: #8993a7;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.student-interview-history-item small,
+.student-interview-history-item p {
+  grid-column: 1 / -1;
+}
+
+.student-interview-history-item p {
+  color: #626f86;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 1050px) {
+  .student-admin-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .resume-upload-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .student-admin-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resume-library-card {
+    grid-template-columns: 38px minmax(0, 1fr);
+  }
+
+  .resume-card-actions {
+    grid-column: 2;
+    justify-content: flex-start;
+  }
+
+  .student-filter-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .student-admin-summary-grid,
+  .resume-upload-fields,
+  .student-filter-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .resume-primary-option {
+    min-height: 30px;
+  }
+
+  .resume-card-actions {
+    grid-column: 1 / -1;
+  }
+}

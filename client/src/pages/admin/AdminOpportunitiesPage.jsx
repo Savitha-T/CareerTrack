@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BriefcaseBusiness, Plus } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import ConfirmationDialog from '../../components/ui/ConfirmationDialog.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
@@ -15,6 +15,7 @@ import { formatDate, titleCase } from '../../utils/display.js';
 
 export default function AdminOpportunitiesPage({ kind }) {
   const isJob = kind === 'jobs';
+  const location = useLocation();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState('');
   const [confirmTarget, setConfirmTarget] = useState(null);
@@ -44,6 +45,7 @@ export default function AdminOpportunitiesPage({ kind }) {
   return (
     <section>
       <PageHeader eyebrow="RECRUITMENT MANAGEMENT" title={isJob ? 'Manage jobs' : 'Manage internships'} description="Create opportunities, review publication status, and keep listings current." actions={<Link className="ui-button ui-button-primary ui-button-medium" to={`/admin/${kind}/new`}><Plus size={16} /> Create {isJob ? 'job' : 'internship'}</Link>} />
+      {location.state?.successMessage && <p className="form-success" role="status">{location.state.successMessage}</p>}
       <div className="admin-filter-row"><label className="compact-filter"><span className="sr-only">Filter by publication status</span><select className="ui-input" value={status} onChange={(event) => { setStatus(event.target.value); setPage(1); }}><option value="">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="closed">Closed</option></select></label></div>
       {actionError && <p className="form-alert" role="alert">{actionError}</p>}
       {isLoading ? <LoadingState message="Loading opportunities…" /> : error ? <ErrorState title="Opportunities unavailable" message={error.message} onRetry={reload} /> : !data?.opportunities?.length ? <EmptyState icon={BriefcaseBusiness} title="No opportunities found" message={status ? 'No listings match this status.' : 'Create the first opportunity to get started.'} action={<Link className="text-link" to={`/admin/${kind}/new`}>Create an opportunity</Link>} /> : (

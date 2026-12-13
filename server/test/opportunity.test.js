@@ -84,6 +84,46 @@ test('job and internship model validation retains their required fields and enum
   });
 });
 
+test('draft listings may omit publication details while published listings require them', async () => {
+  const draftJob = new Job({
+    title: 'Draft role',
+    company: 'Example Company',
+    postedBy: objectId(),
+  });
+  const draftInternship = new Internship({
+    title: 'Draft internship',
+    company: 'Example Company',
+    postedBy: objectId(),
+  });
+  const publishedJob = new Job({
+    title: 'Incomplete role',
+    company: 'Example Company',
+    postedBy: objectId(),
+    status: 'published',
+  });
+  const publishedInternship = new Internship({
+    title: 'Incomplete internship',
+    company: 'Example Company',
+    postedBy: objectId(),
+    status: 'published',
+  });
+
+  await draftJob.validate();
+  await draftInternship.validate();
+  await assert.rejects(publishedJob.validate(), (error) => {
+    assert.ok(error.errors.description);
+    assert.ok(error.errors.applicationDeadline);
+    assert.ok(error.errors.employmentType);
+    return true;
+  });
+  await assert.rejects(publishedInternship.validate(), (error) => {
+    assert.ok(error.errors.description);
+    assert.ok(error.errors.applicationDeadline);
+    assert.ok(error.errors.durationWeeks);
+    return true;
+  });
+});
+
 test('compensation validation rejects maximums below minimums', async () => {
   const job = new Job({
     title: 'Software Engineer',

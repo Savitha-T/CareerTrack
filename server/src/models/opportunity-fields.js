@@ -1,5 +1,9 @@
 const mongoose = require('mongoose');
 
+function requiresPublicationDetails() {
+  return this.status !== 'draft';
+}
+
 const compensationSchema = new mongoose.Schema(
   {
     minimum: { type: Number, min: 0 },
@@ -42,7 +46,12 @@ function createOpportunityFields() {
       default: 'onsite',
       required: true,
     },
-    description: { type: String, required: true, trim: true, maxlength: 10000 },
+    description: {
+      type: String,
+      required: requiresPublicationDetails,
+      trim: true,
+      maxlength: 10000,
+    },
     requirements: {
       type: [{ type: String, trim: true, maxlength: 500 }],
       default: [],
@@ -56,7 +65,7 @@ function createOpportunityFields() {
       default: [],
     },
     availablePositions: { type: Number, min: 1, default: 1 },
-    applicationDeadline: { type: Date, required: true },
+    applicationDeadline: { type: Date, required: requiresPublicationDetails },
     compensation: { type: compensationSchema, default: undefined },
     status: {
       type: String,
@@ -73,4 +82,4 @@ function createOpportunityFields() {
   };
 }
 
-module.exports = { createOpportunityFields };
+module.exports = { createOpportunityFields, requiresPublicationDetails };

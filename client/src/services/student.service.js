@@ -115,3 +115,45 @@ export async function markNotificationRead(id) {
 export async function markAllNotificationsRead() {
   return dataOf(await api.patch('/student/notifications/read-all'));
 }
+
+export async function listResumes() {
+  return dataOf(await api.get('/student/resumes'));
+}
+
+export async function uploadResume(file, values = {}) {
+  const formData = new FormData();
+  formData.append('file', file);
+  if (values.title) formData.append('title', values.title);
+  if (values.setAsPrimary !== undefined) formData.append('setAsPrimary', String(values.setAsPrimary));
+  return dataOf(await api.post('/student/resumes', formData));
+}
+
+export async function replaceResumeFile(id, file, values = {}) {
+  const formData = new FormData();
+  formData.append('file', file);
+  if (values.title) formData.append('title', values.title);
+  return dataOf(await api.patch(`/student/resumes/${id}/file`, formData));
+}
+
+export async function updateResumeDetails(id, values) {
+  return dataOf(await api.patch(`/student/resumes/${id}`, values));
+}
+
+export async function setPrimaryResume(id) {
+  return dataOf(await api.post(`/student/resumes/${id}/primary`));
+}
+
+export async function retryResumeCleanup(id) {
+  return dataOf(await api.post(`/student/resumes/${id}/cleanup`));
+}
+
+export async function deleteResume(id) {
+  return dataOf(await api.delete(`/student/resumes/${id}`));
+}
+
+export async function downloadResume(id) {
+  const response = await api.get(`/student/resumes/${id}/file`, {
+    responseType: 'blob',
+  });
+  return response.data;
+}

@@ -274,16 +274,33 @@ async function buildAdminStudentDetails(userId) {
       .select('name issuer issueDate expiryDate credentialUrl')
       .sort({ issueDate: -1 })
       .lean(),
-    Resume.findOne({ studentProfile: profile._id, isPrimary: true })
-      .select('title fileName contentType sizeBytes isPrimary createdAt')
+    Resume.findOne({
+      studentProfile: profile._id,
+      isPrimary: true,
+      isDeleted: { $ne: true },
+    })
+      .select('title fileName contentType sizeBytes isPrimary createdAt +storageKey')
       .lean(),
   ]);
+
+  const safePrimaryResume = primaryResume
+    ? {
+        _id: primaryResume._id,
+        title: primaryResume.title,
+        fileName: primaryResume.fileName,
+        contentType: primaryResume.contentType,
+        sizeBytes: primaryResume.sizeBytes,
+        isPrimary: primaryResume.isPrimary,
+        createdAt: primaryResume.createdAt,
+        downloadAvailable: Boolean(primaryResume.storageKey),
+      }
+    : null;
 
   return {
     profile,
     skills,
     certifications,
-    primaryResume,
+    primaryResume: safePrimaryResume,
   };
 }
 

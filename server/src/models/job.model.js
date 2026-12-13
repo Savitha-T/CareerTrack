@@ -1,5 +1,8 @@
 const mongoose = require('mongoose');
-const { createOpportunityFields } = require('./opportunity-fields');
+const {
+  createOpportunityFields,
+  requiresPublicationDetails,
+} = require('./opportunity-fields');
 
 const jobSchema = new mongoose.Schema(
   {
@@ -7,7 +10,7 @@ const jobSchema = new mongoose.Schema(
     employmentType: {
       type: String,
       enum: ['full-time', 'part-time', 'contract', 'temporary'],
-      required: true,
+      required: requiresPublicationDetails,
     },
     experienceLevel: {
       type: String,

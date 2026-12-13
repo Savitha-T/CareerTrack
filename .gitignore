@@ -1,7 +1,12 @@
 node_modules/
+server/private-storage/
+client/test-results/
+client/playwright-report/
+/.runtime-cache/
 dist/
 coverage/
 *.log
 .env
 .env.*
 !.env.example
+.code0/

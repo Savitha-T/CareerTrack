@@ -6,6 +6,7 @@ const {
   registerStudent,
 } = require('../controllers/auth.controller');
 const { requireAuth } = require('../middleware/auth.middleware');
+const { authRateLimiter } = require('../middleware/auth-rate-limit.middleware');
 const {
   loginValidators,
   registrationValidators,
@@ -14,8 +15,8 @@ const {
 const router = express.Router();
 
 router.post('/register', registrationValidators, registerStudent);
-router.post('/login', loginValidators, loginStudent);
-router.post('/admin/login', loginValidators, loginAdmin);
+router.post('/login', authRateLimiter, loginValidators, loginStudent);
+router.post('/admin/login', authRateLimiter, loginValidators, loginAdmin);
 router.get('/me', requireAuth, getCurrentUser);
 
 module.exports = router;

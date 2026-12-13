@@ -16,6 +16,7 @@ import { Link, NavLink } from 'react-router-dom';
 const STUDENT_ITEMS = [
   { label: 'Dashboard', to: '/student/dashboard', icon: LayoutDashboard },
   { label: 'My profile', to: '/student/profile', icon: UserRound },
+  { label: 'Resumes', to: '/student/resumes', icon: FileText },
   { label: 'Jobs', to: '/student/jobs', icon: BriefcaseBusiness },
   { label: 'Internships', to: '/student/internships', icon: BriefcaseBusiness },
   { label: 'My applications', to: '/student/applications', icon: FileText },
@@ -29,6 +30,7 @@ const ADMIN_ITEMS = [
   { label: 'Manage jobs', to: '/admin/jobs', icon: BriefcaseBusiness },
   { label: 'Manage internships', to: '/admin/internships', icon: BriefcaseBusiness },
   { label: 'Applications', to: '/admin/applications', icon: FileText },
+  { label: 'Students', to: '/admin/students', icon: GraduationCap },
   { label: 'Interviews', to: '/admin/applications?status=interview_scheduled', icon: CalendarDays },
   { label: 'Announcements', to: '/admin/announcements', icon: Megaphone },
 ];

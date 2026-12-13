@@ -21,8 +21,6 @@ const COMMON_FIELDS = [
   'applicationDeadline',
   'compensation',
 ];
-const URL_FIELDS = new Set(['companyWebsite']);
-
 function sendNotFound(res) {
   return res.status(404).json({
     success: false,
@@ -54,6 +52,14 @@ function withControllerErrorHandling(handler) {
         return sendValidationError(res, error);
       }
 
+      if ([400, 404, 409, 503].includes(error.status)) {
+        return res.status(error.status).json({
+          success: false,
+          message: error.message,
+          ...(Array.isArray(error.errors) ? { errors: error.errors } : {}),
+        });
+      }
+
       if (error.code === 11000) {
         return res.status(409).json({
           success: false,
@@ -80,7 +86,7 @@ function assignFields(document, source, fields) {
         continue;
       }
 
-      document[field] = URL_FIELDS.has(field) && source[field] === ''
+      document[field] = source[field] === ''
         ? undefined
         : source[field];
     }
@@ -131,7 +137,10 @@ function createOpportunityHandlers({ Model, kind, specificFields }) {
   });
 
   const create = withControllerErrorHandling(async (req, res) => {
-    if (req.body.applicationDeadline <= new Date()) {
+    if (
+      req.body.applicationDeadline &&
+      req.body.applicationDeadline <= new Date()
+    ) {
       return res.status(400).json({
         success: false,
         message: 'Application deadline must be in the future.',
@@ -159,6 +168,7 @@ function createOpportunityHandlers({ Model, kind, specificFields }) {
 
     if (
       Object.hasOwn(req.body, 'applicationDeadline') &&
+      req.body.applicationDeadline &&
       req.body.applicationDeadline <= new Date()
     ) {
       return res.status(400).json({
@@ -212,6 +222,26 @@ function createOpportunityHandlers({ Model, kind, specificFields }) {
       if (record.status !== 'draft') {
         const error = new Error('Only draft opportunities can be published.');
         error.status = 409;
+        throw error;
+      }
+      const missingFields = [];
+      if (!record.description?.trim()) missingFields.push('description');
+      if (!record.applicationDeadline) missingFields.push('applicationDeadline');
+      if (kind === 'job' && !record.employmentType) {
+        missingFields.push('employmentType');
+      }
+      if (kind === 'internship' && !record.durationWeeks) {
+        missingFields.push('durationWeeks');
+      }
+      if (missingFields.length > 0) {
+        const error = new Error(
+          'Complete the required opportunity details before publishing.',
+        );
+        error.status = 400;
+        error.errors = missingFields.map((field) => ({
+          field,
+          message: `${field} is required before publishing.`,
+        }));
         throw error;
       }
       if (

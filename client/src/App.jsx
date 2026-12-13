@@ -11,6 +11,7 @@ const StudentLoginPage = lazy(() => import('./pages/StudentLoginPage.jsx'));
 const StudentRegistrationPage = lazy(() => import('./pages/StudentRegistrationPage.jsx'));
 const StudentDashboardPage = lazy(() => import('./pages/student/StudentDashboardPage.jsx'));
 const StudentProfilePage = lazy(() => import('./pages/student/StudentProfilePage.jsx'));
+const StudentResumesPage = lazy(() => import('./pages/student/StudentResumesPage.jsx'));
 const OpportunityListPage = lazy(() => import('./pages/student/OpportunityListPage.jsx'));
 const OpportunityDetailPage = lazy(() => import('./pages/student/OpportunityDetailPage.jsx'));
 const ApplicationsPage = lazy(() => import('./pages/student/ApplicationsPage.jsx'));
@@ -25,6 +26,8 @@ const AdminOpportunityFormPage = lazy(() => import('./pages/admin/AdminOpportuni
 const AdminApplicationsPage = lazy(() => import('./pages/admin/AdminApplicationsPage.jsx'));
 const AdminApplicationDetailPage = lazy(() => import('./pages/admin/AdminApplicationDetailPage.jsx'));
 const AdminAnnouncementsPage = lazy(() => import('./pages/admin/AdminAnnouncementsPage.jsx'));
+const AdminStudentsPage = lazy(() => import('./pages/admin/AdminStudentsPage.jsx'));
+const AdminStudentDetailPage = lazy(() => import('./pages/admin/AdminStudentDetailPage.jsx'));
 
 function AppRoutes() {
   return (
@@ -43,6 +46,7 @@ function AppRoutes() {
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<StudentDashboardPage />} />
           <Route path="profile" element={<StudentProfilePage />} />
+          <Route path="resumes" element={<StudentResumesPage />} />
           <Route path="jobs" element={<OpportunityListPage kind="jobs" />} />
           <Route path="jobs/:opportunityId" element={<OpportunityDetailPage kind="jobs" />} />
           <Route path="internships" element={<OpportunityListPage kind="internships" />} />
@@ -75,6 +79,8 @@ function AppRoutes() {
           <Route path="internships/:opportunityId/edit" element={<AdminOpportunityFormPage kind="internships" />} />
           <Route path="applications" element={<AdminApplicationsPage />} />
           <Route path="applications/:applicationId" element={<AdminApplicationDetailPage />} />
+          <Route path="students" element={<AdminStudentsPage />} />
+          <Route path="students/:studentId" element={<AdminStudentDetailPage />} />
           <Route path="announcements" element={<AdminAnnouncementsPage />} />
           <Route path="announcements/new" element={<AdminAnnouncementsPage createMode />} />
           <Route path="announcements/:announcementId" element={<AdminAnnouncementsPage />} />

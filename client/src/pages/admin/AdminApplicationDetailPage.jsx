@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, CalendarPlus, FileText, MessageSquareText, UserRound } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, Download, FileText, MessageSquareText, UserRound } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import Button from '../../components/ui/Button.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
@@ -19,6 +19,7 @@ import {
   updateApplicationStatus,
   updateInterviewSchedule,
   cancelInterview,
+  downloadAdminStudentResume,
 } from '../../services/admin.service.js';
 import { formatDate, formatDateTime, opportunityForApplication, titleCase } from '../../utils/display.js';
 import { getAllowedStatusTransitions } from '../../utils/applicationStatus.js';
@@ -32,6 +33,17 @@ function localDateTime(value) {
 
 function dateToIso(value) {
   return value ? new Date(value).toISOString() : '';
+}
+
+function downloadBlob(blob, fileName) {
+  const objectUrl = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = fileName || 'resume.pdf';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(objectUrl);
 }
 
 export default function AdminApplicationDetailPage() {
@@ -176,6 +188,16 @@ export default function AdminApplicationDetailPage() {
     }
   }
 
+  async function handleResumeDownload(resume) {
+    setFormError('');
+    try {
+      const blob = await downloadAdminStudentResume(student._id, resume._id);
+      downloadBlob(blob, resume.fileName);
+    } catch (requestError) {
+      setFormError(requestError.message);
+    }
+  }
+
   if (isLoading) return <LoadingState message="Loading application review…" />;
   if (error) return <ErrorState title="Application unavailable" message={error.message} onRetry={reloadApplication} />;
   if (!application) return null;
@@ -197,8 +219,8 @@ export default function AdminApplicationDetailPage() {
             {studentProfile.skills?.length ? <div className="skill-chip-list">{studentProfile.skills.map((skill) => <span className="skill-chip" key={skill._id}>{skill.name}<small>{titleCase(skill.category)} · {titleCase(skill.proficiency)}</small></span>)}</div> : <p className="profile-empty-message">No skills provided.</p>}
             <h3>Certifications</h3>
             {studentProfile.certifications?.length ? <div className="student-detail-list">{studentProfile.certifications.map((cert) => <div key={cert._id}><strong>{cert.name}</strong><span>{cert.issuer}</span><small>{formatDate(cert.issueDate)}{cert.expiryDate ? ` — ${formatDate(cert.expiryDate)}` : ''}</small></div>)}</div> : <p className="profile-empty-message">No certifications provided.</p>}
-            {studentProfile.primaryResume && <div className="resume-metadata"><FileText size={17} /><span><strong>{studentProfile.primaryResume.title || studentProfile.primaryResume.fileName}</strong><small>{studentProfile.primaryResume.contentType} · {Math.ceil((studentProfile.primaryResume.sizeBytes || 0) / 1024)} KB · primary resume</small></span></div>}
-            <p className="privacy-note">Resume metadata is shown here. External resume files and URLs are not presented as private.</p>
+            {studentProfile.primaryResume && <div className="resume-metadata"><FileText size={17} /><span><strong>{studentProfile.primaryResume.title || studentProfile.primaryResume.fileName}</strong><small>{studentProfile.primaryResume.contentType} · {Math.ceil((studentProfile.primaryResume.sizeBytes || 0) / 1024)} KB · primary resume</small></span>{studentProfile.primaryResume.downloadAvailable && <Button size="small" variant="outline" onClick={() => handleResumeDownload(studentProfile.primaryResume)}><Download size={14} /> Protected download</Button>}</div>}
+            <p className="privacy-note">Resume metadata is shown here. Stored files are available only through this protected admin endpoint; external resume URLs are not presented as private.</p>
             {application.coverLetter && <><h3>Cover letter</h3><p className="detail-paragraph preserve-whitespace">{application.coverLetter}</p></>}
           </article>
           <article className="panel-card">

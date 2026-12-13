@@ -18,6 +18,13 @@ export function formatDateTime(value) {
   return formatDate(value, { hour: 'numeric', minute: '2-digit' });
 }
 
+export function futureDateTimeLocal(minutesFromNow = 10) {
+  const date = new Date(Date.now() + minutesFromNow * 60 * 1000);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 16);
+}
+
 export function titleCase(value = '') {
   return String(value)
     .split(/[_\s-]+/)
